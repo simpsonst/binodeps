@@ -95,6 +95,7 @@ define PYTHON_TREE_DEPS
 $$(BINODEPS_TMPDIR)/python$2/src/$1/%.py: $$($1_pyroot)/%.py
 	@$$(PRINTF) '[Python %s ZIP] %s Copy source %s\n' '$2' '$1' '$$*'
 	@$$(MKDIR) '$$(@D)'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(CP) '$$<' '$$@'
 
 ## Copy Protobuf-generated source.
@@ -102,12 +103,14 @@ $$(BINODEPS_TMPDIR)/python$2/src/$1/%_pb2.py: \
   $$(BINODEPS_TMPDIR)/protobuf/python/%_pb2.py
 	@$$(PRINTF) '[Python %s ZIP] %s Copy protobuf %s\n' '$2' '$1' '$$*'
 	@$$(MKDIR) '$$(@D)'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(CP) '$$<' '$$@'
 
 $$(pypkgsmiss_$1:%=$$(BINODEPS_TMPDIR)/python$2/src/$1/%/__init__.py):
 	@$$(PRINTF) '[Python %s ZIP] %s Namespace %s\n' '$2' '$1' \
 	  '$$(subst /,.,$$(@:$$(BINODEPS_TMPDIR)/python$2/src/$1/%/__init__.py=%))'
 	@$$(MKDIR) '$$(@D)'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(CP) "$$(BINODEPS_REAL_HOME)/share/binodeps/nspkg.py" '$$@'
 
 $$(BINODEPS_TMPDIR)/python$2/zips/$1.list: \
@@ -126,6 +129,7 @@ endef
 $(BINODEPS_TMPDIR)/protobuf/python/%_pb2.py: $(BINODEPS_PROTODIR)/%.proto
 	@$(PRINTF) '[Protobuf->Python] %s\n' '$*'
 	@$(MKDIR) '$(BINODEPS_TMPDIR)/protobuf/python/'
+	@$(TOUCHCACHE) > '$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$(PROTOC.py) '-I$(BINODEPS_PROTODIR)' \
 	  --python_out='$(BINODEPS_TMPDIR)/protobuf/python/' '$<'
 
@@ -160,6 +164,7 @@ $$(foreach T,$$(python$1_zips),$$(eval $$(call PYTHON_TREE_DEPS,$$T,$1)))
 
 $$(BINODEPS_TMPDIR)/python$1/zips/%.listed:
 	@$$(MKDIR) '$$(@D)'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '%s\n' > '$$(BINODEPS_TMPDIR)/python$1/zips/$$*.list-tmp' \
 	  $$(sort $$(pypkgs_$$*:%=%/__init__.py) \
 	          $$(pyfiles_$$*:%=%.py) \
@@ -176,6 +181,7 @@ $$(BINODEPS_OUTDIR)/python$1/%.zip:
 	          $$(pyfiles_$$*:%=%.py) \
 	          $$($$*_pyproto:%=%_pb2.py))
 	@$$(MKDIR) '$$(dir $$(BINODEPS_TMPDIR)/python$1/zips/$$*.zip)'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(RM) '$$(BINODEPS_TMPDIR)/python$1/zips/$$*.zip'
 	@$$(BINODEPS_REAL_HOME)/share/binodeps/dirzip \
 	  --array CD $$(words $$(CD)) $$(CD:%='%') \
@@ -186,6 +192,7 @@ $$(BINODEPS_OUTDIR)/python$1/%.zip:
 	          $$(pyfiles_$$*:%=%.py) $$($$*_pyproto:%=%_pb2.py) \
 	          $$(pyfiles_$$*:%=%.pyc) $$($$*_pyproto:%=%_pb2.pyc))
 	@$$(MKDIR) '$$(@D)'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR)/CACHEDIR.TAG'
 	@$$(MV) '$$(BINODEPS_TMPDIR)/python$1/zips/$$*.zip' '$$@'
 
 endef

@@ -119,6 +119,9 @@ BINODEPS_REAL_HOME=$(BINODEPS_REAL_HOME1:include/=.)
 ## Make a directory and its parents.
 MKDIR ?= mkdir -p
 
+CACHESIG=8a477f597d28d172789f06886806bc55
+TOUCHCACHE=$(PRINTF) 'Signature: %s\n' '$(CACHESIG)'
+
 ## A command to pretty-print words
 TERMWIDTH ?= $(shell $(TPUT_COLS) cols 2> /dev/null || $(ECHO) 80)
 FOLD ?= fmt -t -w $(TERMWIDTH)
@@ -435,7 +438,7 @@ define DEPS4SUBMODELS
 ## invocation of 'make'.
 $$(BINODEPS_OBJDIR)/%$$(SUBMODEL_OBJSFX@$1): $$(BINODEPS_SRCDIR_DYN)/%.c
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[C] %s%s\n' '$$*' '$$(SUBMODEL_LABEL_IN@$1)'
 	@$$(COMPILE.c@$1) \
 	  $$(call DEPARGS.c@$1,$$(BINODEPS_OBJDIR)/$$*$$(SUBMODEL_OBJSFX@$1),$$(BINODEPS_OBJDIR)/$$*$$(SUBMODEL_SFX@$1).static.mk-tmp) \
@@ -447,7 +450,7 @@ $$(BINODEPS_OBJDIR)/%$$(SUBMODEL_OBJSFX@$1): $$(BINODEPS_SRCDIR_DYN)/%.c
 
 $$(BINODEPS_OBJDIR)/%$$(SUBMODEL_SOBJSFX@$1): $$(BINODEPS_SRCDIR_DYN)/%.c
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[C shared] %s%s\n' '$$*' '$$(SUBMODEL_LABEL_IN@$1)'
 	@$$(COMPILE.c@$1) $$(SHLIBOPTS.c@$1) \
 	  $$(call DEPARGS.c@$1,$$(BINODEPS_OBJDIR)/$$*$$(SUBMODEL_SOBJSFX@$1),$$(BINODEPS_OBJDIR)/$$*$$(SUBMODEL_SFX@$1).shared.mk-tmp) \
@@ -459,7 +462,7 @@ $$(BINODEPS_OBJDIR)/%$$(SUBMODEL_SOBJSFX@$1): $$(BINODEPS_SRCDIR_DYN)/%.c
 
 $$(BINODEPS_OBJDIR)/%$$(SUBMODEL_OBJSFX@$1): $$(BINODEPS_SRCDIR_DYN)/%.cc
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[C++] %s%s\n' '$$*' '$$(SUBMODEL_LABEL_IN@$1)'
 	@$$(COMPILE.cc@$1) \
 	  $$(call DEPARGS.cc@$1,$$@,$$(BINODEPS_OBJDIR)/$$*$$(SUBMODEL_SFX@$1).static.mk-tmp) \
@@ -471,7 +474,7 @@ $$(BINODEPS_OBJDIR)/%$$(SUBMODEL_OBJSFX@$1): $$(BINODEPS_SRCDIR_DYN)/%.cc
 
 $$(BINODEPS_OBJDIR)/%$$(SUBMODEL_SOBJSFX@$1): $$(BINODEPS_SRCDIR_DYN)/%.cc
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[C++ shared] %s%s\n' '$$*' '$$(SUBMODEL_LABEL_IN@$1)'
 	@$$(COMPILE.cc@$1) $$(SHLIBOPTS.cc@$1) \
 	  $$(call DEPARGS.cc@$1,$$@,$$(BINODEPS_OBJDIR)/$$*$$(SUBMODEL_SFX@$1).shared.mk-tmp) \
@@ -484,7 +487,7 @@ $$(BINODEPS_OBJDIR)/%$$(SUBMODEL_SOBJSFX@$1): $$(BINODEPS_SRCDIR_DYN)/%.cc
 ## Unpreprocessed ASM files do not generate dependencies.
 $$(BINODEPS_OBJDIR)/%$$(SUBMODEL_OBJSFX@$1): $$(BINODEPS_SRCDIR_DYN)/%.s
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OBJDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[ASM] %s%s\n' '$$*' '$$(SUBMODEL_LABEL_IN@$1)'
 	@$$(COMPILE.s@$1) -o '$$@' '$$<'
 
@@ -679,7 +682,7 @@ define PP_COPY_RULE
 $$(BINODEPS_SRCDIR_DYN)/%.$1: $$(BINODEPS_SRCDIR)/%.$1
 	@$$(PRINTF) '[CP PP %s] %s\n' '$2' '$$*'
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
 	@$$(PRINTF) > '$$@-tmp' '#line 1 "%s"\n' '$$<'
 	@$$(CAT) '$$<' >> '$$@-tmp'
 	@$$(MV) '$$@-tmp' '$$@'
@@ -695,7 +698,7 @@ define NOPP_COPY_RULE
 $$(BINODEPS_SRCDIR_DYN)/%.$1: $$(BINODEPS_SRCDIR)/%.$1
 	@$$(PRINTF) '[CP %s] %s\n' '$2' '$$*'
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
 	@$$(CP) '$$<' '$$@-tmp'
 	@$$(MV) '$$@-tmp' '$$@'
 
@@ -796,7 +799,7 @@ define DEPS4BINARIES
 ## make up each binary executable.
 $$(BINODEPS_TMPDIR)/progobjlisted.$1.$2:
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) > '$$(BINODEPS_TMPDIR)/progobjlist.$1.$2-tmp' \
 	  '%s\n' $$(sort $$($1_obj) $$($1_obj@$2))
 $$(BINODEPS_TMPDIR)/progobjlist.$1.$2: | $$(BINODEPS_TMPDIR)/progobjlisted.$1.$2
@@ -807,7 +810,7 @@ $$(BINODEPS_TMPDIR)/progobjlist.$1.$2:
 ## Build binaries.
 $$(BINFILE.$1@$2): $$(BINODEPS_TMPDIR)/progobjlist.$1.$2 $$(BINOBJS.$1@$2)
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_BINDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_BINDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Link %s] %s%s:\n' '$4' '$1' '$(SUBMODEL_LABEL_IN@$2)'
 	@$$(call PRINTLIST,'%s','  Libraries: ','$$($1_lib) $$($1_lib@$2)')
 	@$$(call PRINTLIST,'%s','  Modules: ','$$($1_obj) $$($1_obj@$2)')
@@ -825,7 +828,7 @@ ifdef $1.$2.modloc
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/$$($1.$2.modloc),ffa: \
   $$(BINODEPS_BINDIR)/$2$$(SUBMODEL_SFX@riscos-rm)
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[CP] %s->%s%s\n' '$2' '$1' '$(SUBMODEL_LABEL_IN@riscos-rm)'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 endif
@@ -897,7 +900,7 @@ define DEPS4LIBRARIES
 ## a shared library.
 $$(BINODEPS_TMPDIR)/libobjlisted.$1.$2:
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) > '$$(BINODEPS_TMPDIR)/libobjlist.$1.$2-tmp' '%s\n' \
 	  $$(sort $$($1_mod) $$($1_mod@$2))
 	@$$(PRINTF) > '$$(BINODEPS_TMPDIR)/soname.$1.$2-tmp' '%s\n' \
@@ -915,7 +918,7 @@ $$(BINODEPS_TMPDIR)/soname.$1.$2:
 
 $$(LIBFILE.$1@$2): $$(BINODEPS_TMPDIR)/libobjlist.$1.$2 $$(LIBOBJS.$1@$2)
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_LIBDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_LIBDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Link lib] %s%s:\n' '$1' '$(SUBMODEL_LABEL_IN@$2)'
 	@$$(call PRINTLIST,'%s','  Modules: ','$$($1_mod) $$($1_mod@$2)')
 	@$$(RM) '$$@'
@@ -925,7 +928,7 @@ $$(LIBFILE.$1@$2): $$(BINODEPS_TMPDIR)/libobjlist.$1.$2 $$(LIBOBJS.$1@$2)
 $$(SLIBFILE.$1@$2): $$(BINODEPS_TMPDIR)/soname.$1.$2 \
 		$$(BINODEPS_TMPDIR)/libobjlist.$1.$2 $$(SLIBOBJS.$1@$2)
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_LIBDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_LIBDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Link shared lib] %s%s:\n' '$1' '$(SUBMODEL_LABEL_IN@$2)'
 	@$$(call PRINTLIST,'%s','  Modules: ','$$($1_mod) $$($1_mod@$2)')
 	@$$(RM) '$$@'
@@ -946,28 +949,28 @@ define RISCOS_APP_SFXDIR_RULES
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/Library/$2$3/%,fff: \
   $$(BINODEPS_SRCDIR)/$2%.$3
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS export] %s <%s%s.%s>\n' '$1' '$2' '$$*' '$3'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/Source/$2$3/%,fff: \
   $$(BINODEPS_SRCDIR)/$2%.$3
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS source] %s %s%s.%s\n' '$1' '$2' '$$*' '$3'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/Library/$2$3/%,fff: \
   $$(BINODEPS_SRCDIR_DYN)/$2%.$3
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS export] %s <%s%s.%s>\n' '$1' '$2' '$$*' '$3'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/Source/$2$3/%,fff: \
   $$(BINODEPS_SRCDIR_DYN)/$2%.$3
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS source] %s %s%s.%s\n' '$1' '$2' '$$*' '$3'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
@@ -976,7 +979,7 @@ endef
 ## TODO: This will have to be ZIP-specific.
 $(BINODEPS_TMPDIR)/riscos/%.html: $(BINODEPS_SHAREDIR_RISCOS)/%.md
 	@$(MKDIR) '$(@D)'
-	@$(TOUCH) '$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
+	@$(TOUCHCACHE) > '$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$(PRINTF) '[Markdown to HTML; RISC OS] %s\n' '$*'
 	@$(MARKDOWN) '$<' > '$@'
 
@@ -991,65 +994,65 @@ $$(foreach P,$$(BINARIES@riscos-rm), \
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/%,fff: $$(BINODEPS_TMPDIR)/riscos/$1/%.html
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[HTML to RISC OS text] %s %s\n' '$1' '$$*'
 	@$$(HTML2TXT) '$$<' > '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/%,fff: $$(BINODEPS_TMPDIR)/riscos/$1/%.txt
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS text] %s %s\n' '$1' '$$*'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/%,faf: $$(BINODEPS_DOCDIR)/%.html
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS HTML] %s %s\n' '$1' '$$*'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/%,faf: $$(BINODEPS_TMPDIR)/riscos/$1/%.html
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_TMPDIR)/CACHEDIR.TAG'
 	@$$(PRINTF) '[HTML to RISC OS] %s %s\n' '$1' '$$*'
 	@$$(CP) --reflink=auto '$$<' > '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/%,fff: $$(BINODEPS_DOCDIR)/%
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS text] %s %s\n' '$1' '$$*'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/Docs/%,fff: $$(BINODEPS_DOCDIR)/%
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS text] %s %s\n' '$1' '$$*'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/Library/o/%,ffd: \
   $$(BINODEPS_LIBDIR)/$$(SUBMODEL_LIBPFX@default)%$$(SUBMODEL_LIBSFX@default)
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS export] %s lib%s.a\n' '$1' '$$*'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/%: \
   $$(BINODEPS_SHAREDIR_RISCOS)/$1/%
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS file] %s %s\n' '$1' '$$*'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/Library/%,ff8: \
   $$(BINODEPS_BINDIR)/%$$(SUBMODEL_SFX@default)
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS absolute] %s %s\n' '$1' '$$<'
 	@$$(ELF2AIF) '$$<' '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/%,ffa: \
   $$(BINODEPS_BINDIR)/%$$(SUBMODEL_SFX@riscos-rm)
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS absolute] %s %s\n' '$1' '$$<'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
@@ -1057,7 +1060,7 @@ ifdef $1_runimage
 $$(BINODEPS_OUTDIR_RISCOS)/$$($1_appname)/!RunImage,ff8: \
   $$(BINODEPS_BINDIR)/$$($1_runimage)$$(SUBMODEL_SFX@default)
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[Copy RISC OS run image] %s %s\n' '$1' '$$<'
 	@$$(ELF2AIF) '$$<' '$$@'
 
@@ -1074,13 +1077,13 @@ riscos-zip-$1 riscos-zips:: $$(BINODEPS_ZIPDIR_RISCOS)/$1-riscos.zip
 
 $$(BINODEPS_OUTDIR_RISCOS)/%,fff: $$(BINODEPS_TMPDIR)/riscos/%.html
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[HTML to RISC OS text; zip] %s %s\n' '$1' '$$*'
 	@$$(HTML2TXT) '$$<' > '$$@'
 
 $$(BINODEPS_OUTDIR_RISCOS)/%,faf: $$(BINODEPS_TMPDIR)/riscos/%.html
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[HTML to RISC OS; zip] %s %s\n' '$1' '$$*'
 	@$$(CP) --reflink=auto '$$<' '$$@'
 
@@ -1089,7 +1092,7 @@ $$(BINODEPS_ZIPDIR_RISCOS)/$1-riscos.zip: \
      $$($$A_rof:%=$$(BINODEPS_OUTDIR_RISCOS)/$$($$A_appname)/%)) \
   $$($1_zrof:%=$$(BINODEPS_OUTDIR_RISCOS)/%)
 	@$$(MKDIR) '$$(@D)'
-	@$$(TOUCH) '$$(BINODEPS_ZIPDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_ZIPDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(PRINTF) '[RISC OS zip] %s\n' '$1'
 	@$$(RM) '$$@'
 	@$$(BINODEPS_REAL_HOME)/share/binodeps/dirzip \
@@ -1221,20 +1224,20 @@ define DEPS4RISCOS_LIBRARIES
 $$(BINODEPS_OUTDIR_RISCOS)/!Boot/Resources/!SharedLibs/lib/lib$1.so.$$($1_sover@default),e1f: $$(BINODEPS_LIBDIR)/$$(SUBMODEL_SLIBPFX@default)$1$$(SUBMODEL_SLIBSFX@default)
 	@$$(PRINTF) '[RISC OS] lib%s.so.%s\n' '$1' '$$($1_sover@default)'
 	@$$(MKDIR) "$$(@D)"
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(CP) "$$<" "$$@"
 $$(BINODEPS_OUTDIR_RISCOS)/!Boot/Resources/!SharedLibs/lib/lib$1.so.$$($1_SOMAJOR@default),1cf:
 	@$$(PRINTF) '[RISC OS] lib%s.so.%s -> lib%s.so.%s\n' '$1' \
 	  '$$($1_SOMAJOR@default)' '$1' '$$($1_sover@default)'
 	@$$(MKDIR) "$$(@D)"
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(BINODEPS_REAL_HOME)/share/binodeps/rosymlink \
 	  'lib$1/so/$$(subst .,/,$$($1_sover@default))' > '$$@'
 $$(BINODEPS_OUTDIR_RISCOS)/!Boot/Resources/!SharedLibs/lib/lib$1.so,1cf:
 	@$$(PRINTF) '[RISC OS] lib%s.so -> lib%s.so.%s\n' '$1' \
 	  '$1' '$$($1_sover@default)'
 	@$$(MKDIR) "$$(@D)"
-	@$$(TOUCH) '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$$(TOUCHCACHE) > '$$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$$(BINODEPS_REAL_HOME)/share/binodeps/rosymlink \
 	  'lib$1/so/$$(subst .,/,$$($1_sover@default))' > '$$@'
 
@@ -1249,7 +1252,7 @@ $(foreach L,$(RISCOS_SHLIBRARIES),$(eval $(call DEPS4RISCOS_LIBRARIES,$L)))
 $(BINODEPS_SRCDIR_DYN)/%: $(BINODEPS_SRCDIR)/%
 	@$(PRINTF) '[CP] %s\n' '$*'
 	@$(MKDIR) '$(@D)'
-	@$(TOUCH) '$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
+	@$(TOUCHCACHE) > '$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
 	@$(CP) '$<' '$@'
 
 ## RISC OS modules
@@ -1257,25 +1260,25 @@ $(BINODEPS_SRCDIR_DYN)/%: $(BINODEPS_SRCDIR)/%
 $(BINODEPS_SRCDIR_DYN)/%.s: $(BINODEPS_SRCDIR_DYN)/%.cmhg
 	@$(PRINTF) '[CMHG ASM] %s\n' '$*'
 	@$(MKDIR) '$(@D)'
-	@$(TOUCH) '$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
+	@$(TOUCHCACHE) > '$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
 	@$(CMHG) $(CMHGFLAGS) -s '$@' '$<'
 
 $(BINODEPS_SRCDIR_DYN)/%.h: $(BINODEPS_SRCDIR_DYN)/%.cmhg
 	@$(PRINTF) '[CMHG Header] %s\n' '$*'
 	@$(MKDIR) '$(@D)'
-	@$(TOUCH) '$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
+	@$(TOUCHCACHE) > '$(BINODEPS_SRCDIR_DYN)/CACHEDIR.TAG'
 	@$(CMHG) $(CMHGFLAGS) -d '$@' '$<'
 
 $(BINODEPS_HDRDIR)/%: $(BINODEPS_SRCDIR)/%
 	@$(PRINTF) '[OUT] %s\n' '$*'
 	@$(MKDIR) '$(@D)'
-	@$(TOUCH) '$(BINODEPS_HDRDIR)/CACHEDIR.TAG'
+	@$(TOUCHCACHE) > '$(BINODEPS_HDRDIR)/CACHEDIR.TAG'
 	@$(CP) '$<' '$@'
 
 $(BINODEPS_HDRDIR)/%: $(BINODEPS_SRCDIR_DYN)/%
 	@$(PRINTF) '[OUT] * %s\n' '$*'
 	@$(MKDIR) '$(@D)'
-	@$(TOUCH) '$(BINODEPS_HDRDIR)/CACHEDIR.TAG'
+	@$(TOUCHCACHE) > '$(BINODEPS_HDRDIR)/CACHEDIR.TAG'
 	@$(CP) '$<' '$@'
 
 ## RISC OS applications
@@ -1283,7 +1286,7 @@ $(BINODEPS_HDRDIR)/%: $(BINODEPS_SRCDIR_DYN)/%
 $(BINODEPS_OUTDIR_RISCOS)/%: $(BINODEPS_SHAREDIR_RISCOS)/%
 	@$(PRINTF) '[Copy RISC OS file] %s\n' '$*'
 	@$(MKDIR) '$(@D)'
-	@$(TOUCH) '$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
+	@$(TOUCHCACHE) > '$(BINODEPS_OUTDIR_RISCOS)/CACHEDIR.TAG'
 	@$(CP) --reflink=auto '$<' '$@'
 
 
