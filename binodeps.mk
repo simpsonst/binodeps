@@ -129,7 +129,7 @@ FOLD ?= fmt -t -w $(TERMWIDTH)
 ## $1 is the prefix format string.  $2 is the arguments for the
 ## prefix.  $3 is the list of words.
 PRINTLIST=$(PRINTF) $1'%s\n' $2 $3 \
-  | $(FMT) -w "$(TERMWIDTH)" -p $(shell $(PRINTF) $1 $2)
+  | $(FMT) -w "$(TERMWIDTH)" -p '$(shell $(PRINTF) $1 $2)'
 
 ## A command to selectively copy a file if its contents has changed -
 ## $1 is the source; $2 is the destination; $3 is a label to print if
